@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WeiBoRepost · 动态工作台</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+  <filter id="rough-sm" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.2 6.3 5.4c.2-.5.6-.8 1.1-.8h9.3c.5 0 .9.3 1.1.8l2.7 7.8v5.4c0 .7-.6 1.2-1.2 1.2H4.7c-.7 0-1.2-.5-1.2-1.2z"/><path d="M3.6 13.3h5l1.8 2.6h3.4l1.7-2.6h5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.3"/><path d="M3.4 19.6c.3-3.4 2.7-5.5 6.1-5.5s5.8 2.1 6.1 5.5"/><path d="M15.6 5c1.7.2 2.9 1.5 2.9 3.1 0 1.5-1 2.7-2.4 3"/><path d="M17.6 14.4c1.8.6 2.9 2.4 3.1 4.8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.8 11.6A8.4 8.4 0 1 1 6.4 18"/><path d="M3.2 6.3v5.2h5.1"/><path d="M12.2 7.6v4.8l3.4 2"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m3.3 7.6 8.8-4.1 8.7 4.1-8.7 4.1z"/><path d="m3.4 12.2 8.7 4.1 8.6-4.1"/><path d="m3.5 16.7 8.6 4 8.5-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12.2 4.6v14.6M4.8 12.1h14.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.6 9.2A8 8 0 0 0 5.8 6.6L3.9 8.9"/><path d="M3.7 4.4v4.8h4.8"/><path d="M4.4 14.9a8 8 0 0 0 13.8 2.6l1.9-2.3"/><path d="M20.3 19.7v-4.8h-4.8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12.2" r="8.4"/><path d="M12.1 7.4v5.1l3.3 2"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M13.6 4.4h6v6"/><path d="M19.4 4.6 11 13"/><path d="M17.6 13.8v4.6c0 .8-.6 1.4-1.4 1.4H5.7c-.8 0-1.4-.6-1.4-1.4V7.9c0-.8.6-1.4 1.4-1.4h4.6"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="13.8" rx="1.6"/><path d="m4 16.6 4.6-4.7 3.6 3.6 2.4-2.3 5.4 4.6"/><circle cx="15.4" cy="9.4" r="1.5"/></symbol>
+  <symbol id="i-repost" viewBox="0 0 24 24"><path d="M4.6 11.4V9.6c0-1.6 1.3-2.9 2.9-2.9h11.1"/><path d="m15.6 3.6 3.2 3.1-3.2 3.1"/><path d="M19.4 12.6v1.8c0 1.6-1.3 2.9-2.9 2.9H5.4"/><path d="m8.4 20.4-3.2-3.1 3.2-3.1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.6 12.8 4.6 4.4 10.4-10.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.2 6.4 11.6 11.3M17.7 6.2 6.4 17.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12.1 3.9 21 19.4H3.2z"/><path d="M12.1 9.6v4.6M12.1 16.8v.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.6 3.6 3.6 10.4l6.6 2.6 2.7 6.9z"/><path d="m20.4 3.8-10.1 9.1"/></symbol>
+  <symbol id="i-weibo" viewBox="0 0 24 24"><path d="M10.4 8.3c-3.6 1.1-6.9 4-6.9 6.6 0 2.5 3.2 4.4 7.3 4.4 4.6 0 8-2.3 8-4.7 0-1.6-1.6-2.4-2.6-2.6.9-1.8.2-3-1.8-2.4l-1.3.4c.3-1.6-.9-2.2-2.7-1.7z"/><circle cx="10.6" cy="15" r="2.2"/><path d="M15.6 4.9c2.3-.3 4.4 1.6 4.1 4.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M4.8 4.8h3.8l10.6 14.6h-3.8z"/><path d="m18.8 4.6-5.7 6.4"/><path d="m10.9 13.2-5.9 6.3"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.6"/><circle cx="12" cy="12" r="3.7"/><path d="M16.8 7.2v.1"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M5 12.4c0-3.8 3-6.9 6.9-6.9 2.2 0 4.2 1 5.4 2.7"/><path d="m17.6 3.9.2 4.6-4.6.3"/><path d="M19 11.6c0 3.8-3 6.9-6.9 6.9-2.2 0-4.2-1-5.4-2.7"/><path d="m6.4 20.1-.2-4.6 4.6-.3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4.6 19.4 1-4.6L15.8 4.6c.7-.7 1.9-.7 2.7 0l.9.9c.7.7.7 1.9 0 2.7L9.2 18.4z"/><path d="m13.6 6.8 3.6 3.6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.6 5.4v13.2M15.4 5.6v13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.6 5.2 18.4 12 7.6 18.8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.4 6.6h15.2"/><path d="M9.4 6.4V4.6h5.2v1.8"/><path d="m6.2 6.8.9 12.4c.1.7.6 1.2 1.3 1.2h7.2c.7 0 1.2-.5 1.3-1.2l.9-12.4"/><path d="M10 10.6v6M14 10.6v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.2v10.8"/><path d="m7.4 10.6 4.6 4.6 4.6-4.6"/><path d="M4.6 19.6h14.8"/></symbol>
+  <symbol id="i-broom" viewBox="0 0 24 24"><path d="m15.4 3.6-4 7.6"/><path d="m7 11 8.2 4.4-2.5 4.8c-3.2-.4-6.6-2.4-8-5z"/><path d="m9.2 18.8 1.6-2.9"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.8 5.2-6.6 6.9 6.6 6.7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.2 5.2 6.6 6.9-6.6 6.7"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2.8 18.6 6-8.4 4 5.4 2.6-3.2 5.8 6.2z"/><circle cx="16.6" cy="6.8" r="2.1"/></symbol>
+</svg>
+
+<aside>
+  <svg class="edge" viewBox="0 0 6 400" preserveAspectRatio="none" aria-hidden="true"><path d="M3 0 C 2 80, 4 160, 3 240 S 2 360, 3 400"/></svg>
+  <div class="brand"><span class="logo sk fill"><svg class="i"><use href="#i-loop"/></svg></span><div><b>WeiBoRepost</b><small>动态工作台</small></div></div>
+  <nav aria-label="工作区">
+    <button data-view="feed"><svg class="i"><use href="#i-inbox"/></svg>动态收件箱<span class="count" id="navcount"></span></button>
+    <button data-view="accounts"><svg class="i"><use href="#i-users"/></svg>关注账号</button>
+    <button data-view="runs"><svg class="i"><use href="#i-history"/></svg>轮询记录</button>
+    <button data-view="publications"><svg class="i"><use href="#i-stack"/></svg>微博发布记录</button>
+  </nav>
+  <section class="sources">
+    <div class="side-label">关注列表<button id="sideadd" class="sk round" title="添加账号" aria-label="添加账号"><svg class="i"><use href="#i-plus"/></svg></button></div>
+    <div id="sideaccounts"></div>
+  </section>
+  <div class="sidefoot"><span class="dot" id="servicedot"></span><span id="hosttext">本地服务 · Safari 读取器</span></div>
+</aside>
+
+<main>
+  <div class="top"><span>工作区<em>/</em><strong id="crumb"></strong></span><button id="manual" class="btn primary sk fill"><svg class="i"><use href="#i-refresh"/></svg><span>立即轮询</span></button></div>
+  <div class="title">
+    <div><h1><span id="title"></span><svg class="underline" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 30 2, 50 13, 80 7 S 140 3, 198 8"/></svg></h1><p id="description"></p></div>
+    <button id="add" class="btn quiet sk"><svg class="i"><use href="#i-plus"/></svg>添加账号</button>
+  </div>
+
+  <div id="banner" class="note sk fill r3" role="status" hidden><svg class="i"><use href="#i-alert"/></svg><div id="bannertext"></div></div>
+
+  <div class="status" id="statusarea">
+    <section class="panel logins sk">
+      <div class="panel-head"><strong>登录状态</strong><button id="checkLogins" class="btn small quiet sk">重新检测</button></div>
+      <ul id="loginlist" aria-live="polite"></ul>
+    </section>
+    <section class="panel sk r2">
+      <span class="ico sk fill round"><svg class="i"><use href="#i-clock"/></svg></span>
+      <div class="grow"><strong>自动轮询</strong><small id="next"></small></div>
+      <div class="end">每<label class="num sk"><input id="interval" type="number" min="1" max="10080" step="1" inputmode="numeric" aria-label="轮询间隔分钟数"></label>分钟<button id="saveinterval" class="btn small quiet sk" hidden>保存</button><button id="toggle" class="switch sk" role="switch" aria-label="自动轮询"><i></i></button></div>
+    </section>
+    <section class="panel sk">
+      <span class="ico sk fill round"><svg class="i"><use href="#i-refresh"/></svg></span>
+      <div class="grow"><strong>Mac 通知触发</strong><small id="notificationStatus"></small></div>
+      <button id="notificationToggle" class="switch sk" role="switch" aria-label="根据 X 和 Instagram 通知检查更新"><i></i></button>
+    </section>
+    <section class="panel sk r3">
+      <span class="ico sk fill round blue"><svg class="i"><use href="#i-broom"/></svg></span>
+      <div class="grow"><strong>视频缓存</strong><small id="storage"></small></div>
+      <div class="end">4K<button id="video4k" class="switch sk" role="switch" aria-label="TikTok 视频保留 4K 原画"><i></i></button><button id="cleanup" class="btn small quiet sk">一键清理</button></div>
+    </section>
+  </div>
+
+  <section id="metrics" class="metrics"></section>
+  <section id="area"></section>
+</main>
+
+<section id="repost" class="bubble sk" aria-label="转发到微博" hidden>
+  <svg class="tip" viewBox="0 0 30 24" aria-hidden="true"><path class="cover" d="M-1 25 15 2 31 25Z"/><path class="edge" d="M1 23 15 2 29 23"/></svg>
+  <form id="repostForm">
+    <div class="bhead"><h3>转发到微博</h3><button type="button" class="x" id="repostClose" aria-label="关闭转发"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="acct" id="repostAccount"></div>
+    <label class="paper sk"><textarea id="repostText" rows="5" maxlength="2000" required aria-label="微博文字"></textarea></label>
+    <div class="meta"><span id="repostNote"></span><span class="n" id="repostCount"></span></div>
+    <div class="media" id="repostImages"></div>
+    <div class="actions">
+      <div class="progress" id="repostMessage" role="status"></div>
+      <div class="right"><button type="button" class="btn quiet sk" id="repostCancel">取消</button><button id="publishWeibo" type="submit" class="btn primary send sk fill" disabled><svg class="i"><use href="#i-send"/></svg><span>加入发送队列</span></button></div>
+    </div>
+  </form>
+</section>
+
+<dialog id="editor" class="sk">
+  <form id="accountForm">
+    <div class="bhead"><h3 id="formtitle">添加关注账号</h3><button type="button" class="x" data-close="editor" aria-label="关闭"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <label for="platform">平台</label>
+    <span class="field sk"><select id="platform"><option value="x">X</option><option value="ig">Instagram</option></select></span>
+    <label for="handle">用户名或主页链接</label>
+    <span class="field sk r2"><input id="handle" placeholder="@username" required autocomplete="off"></span>
+    <div id="tagwrap"><label for="tag">只收集含此标签的动态</label><span class="field sk r3"><input id="tag" placeholder="留空收集全部，例如 #旅行"></span></div>
+    <p class="message" id="accountError"></p>
+    <div class="actions"><span></span><div class="right"><button type="button" class="btn quiet sk" data-close="editor">取消</button><button class="btn primary sk fill" type="submit">保存账号</button></div></div>
+  </form>
+</dialog>
+
+<dialog id="removeDialog" class="sk r2">
+  <div class="bhead"><h3>移除关注账号</h3><button class="x" data-close="removeDialog" aria-label="关闭"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <p id="removeMessage" class="dialog-text"></p>
+  <div class="actions"><span></span><div class="right"><button class="btn quiet sk" data-close="removeDialog">取消</button><button id="removeConfirm" class="btn primary danger sk fill">移除账号</button></div></div>
+</dialog>
+
+<dialog id="mediaViewer" class="sk r3 wide" aria-label="媒体预览">
+  <div class="bhead"><h3 id="mediaTitle">媒体预览</h3><button class="x" data-close="mediaViewer" aria-label="关闭预览"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div id="mediaStage" class="stage"></div>
+  <div class="viewer-controls">
+    <button id="mediaPrev" class="tool"><span class="box sk"><svg class="i"><use href="#i-left"/></svg></span>上一张</button>
+    <span id="mediaPosition" class="n"></span>
+    <button id="mediaNext" class="tool"><span class="box sk"><svg class="i"><use href="#i-right"/></svg></span>下一张</button>
+  </div>
+  <p id="mediaHint" class="hint"></p>
+</dialog>
+
+<div id="toast" class="toast sk fill" role="status" hidden></div>
+<script src="model.js"></script><script src="media.js"></script><script src="ui.js"></script>
+</body>
+</html>
