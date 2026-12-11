@@ -369,7 +369,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && !req.headers['content-type']?.startsWith('application/json')) return json(res, 415, {error:'仅支持 JSON 请求'});
     const url = new URL(req.url, 'http://127.0.0.1:' + port);
     const route = req.method + ' ' + url.pathname;
-    if (route === 'GET /api/health') return json(res, 200, {ok:true, service:'WeiBoRepost', running});
+    if (route === 'GET /api/health') return json(res, 200, {ok:true, service:'WeiBoRepost', version:process.env.WEIBOREPOST_VERSION || '', running});
     if (route === 'GET /api/activity') return json(res, 200, activity());
     if (route === 'POST /api/notifications') {
       const {enabled} = await body(req);

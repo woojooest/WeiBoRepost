@@ -90,8 +90,26 @@ static BOOL isWorkspace(NSURL *url) {
 }
 
 - (void)connect:(id)sender {
+    // A copy opened from Downloads or the disk image runs from a temporary or removable location,
+    // and the background service registered from it would disappear with that location.
+    NSString *bundle = NSBundle.mainBundle.bundlePath;
+    NSString *personal = [NSHomeDirectory() stringByAppendingPathComponent:@"Applications/"];
+    if (![bundle hasPrefix:@"/Applications/"] && ![bundle hasPrefix:personal]) {
+        [self showMessage:@"请先把 WeiBoRepost 拖到「应用程序」文件夹，再从「应用程序」里打开它。" retry:NO];
+        return;
+    }
     [self showMessage:@"正在连接本地工作台…" retry:NO];
-    [self probe:++self.generation attempt:0];
+    NSUInteger generation = ++self.generation;
+    NSTask *agent = [NSTask new];
+    NSURL *contents = NSBundle.mainBundle.executableURL.URLByDeletingLastPathComponent.URLByDeletingLastPathComponent;
+    agent.executableURL = [contents URLByAppendingPathComponent:@"Helpers/node"];
+    agent.arguments = @[[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"agent.js"]];
+    agent.terminationHandler = ^(NSTask *task) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (generation == self.generation) [self probe:generation attempt:0];
+        });
+    };
+    if (![agent launchAndReturnError:NULL]) [self probe:generation attempt:0];
 }
 
 - (void)probe:(NSUInteger)generation attempt:(NSUInteger)attempt {
@@ -111,14 +129,7 @@ static BOOL isWorkspace(NSURL *url) {
                 [self showMessage:@"8765 端口没有返回 WeiBoRepost 工作台。请检查本地服务后重试。" retry:YES];
                 return;
             }
-            if (attempt == 0) {
-                NSTask *launch = [NSTask new];
-                NSURL *contents = NSBundle.mainBundle.executableURL.URLByDeletingLastPathComponent.URLByDeletingLastPathComponent;
-                launch.executableURL = [contents URLByAppendingPathComponent:@"Helpers/node"];
-                launch.arguments = @[[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"agent.js"]];
-                [launch launchAndReturnError:NULL];
-            }
-            if (attempt < 8) {
+            if (attempt < 20) {
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{
                     if (generation == self.generation) [self probe:generation attempt:attempt + 1];
                 });

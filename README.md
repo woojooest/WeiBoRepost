@@ -28,18 +28,25 @@
 
 | 项目 | 要求 | 用途 |
 | --- | --- | --- |
-| macOS | 12 或更新（通知触发需要 macOS 15 或更新） | 运行 App |
+| Mac | Apple 芯片或 Intel，macOS 12 或更新（通知触发需要 macOS 15 或更新） | 运行 App |
 | Safari | 系统自带 | 读取 X / Instagram、发布微博 |
-| Xcode 命令行工具 | `xcode-select --install` | 编译桌面 App |
-| Node.js | 18 或更新，**官方安装包**或 nvm 安装的版本 | App 内置的后台服务 |
-| yt-dlp、ffmpeg | `brew install yt-dlp ffmpeg` | 下载和转换视频（不装也能转发图文） |
 | 账号 | 在 Safari 中登录 X、Instagram、微博 | 读取和发布 |
+| yt-dlp、ffmpeg（可选） | 用 [Homebrew](https://brew.sh) 安装：`brew install yt-dlp ffmpeg` | 下载和转换视频；不装也能转发图文 |
 
-> Homebrew 安装的 Node.js 依赖 Homebrew 自己的库，无法打包进 App。请从 <https://nodejs.org> 下载 macOS 安装包，或用 nvm 安装；也可以用环境变量 `NODE_BINARY` 指定一个官方 `node`。
+下载的 App 已自带运行环境。只有从源码自己编译时，才需要 Xcode 命令行工具（`xcode-select --install`）和 Node.js 18 或更新的**官方安装包**或 nvm 版本；Homebrew 安装的 Node.js 依赖 Homebrew 自己的库，无法打包进 App，可用环境变量 `NODE_BINARY` 指定一个官方 `node`。
 
 ## 2. 安装
 
-### 方式 A：桌面 App（推荐）
+### 方式 A：下载 App（推荐）
+
+1. 打开 [最新版本](https://github.com/woojooest/WeiBoRepost/releases/latest)，下载 **WeiBoRepost.dmg**。
+2. 双击打开 dmg，把 WeiBoRepost 拖到旁边的「应用程序」文件夹。
+3. 在「应用程序」里打开 WeiBoRepost。第一次打开时 macOS 会提示「无法验证开发者」（这个 App 没有经过苹果付费公证）：点「完成」，到 系统设置 → 隐私与安全性，在页面底部点「仍要打开」，再输入开机密码确认。以后正常打开即可。
+4. App 第一次打开时会自动安装后台服务（登录后自动启动，意外退出自动重启），然后显示工作台。
+
+App 必须放在「应用程序」里打开；直接在 dmg 或「下载」文件夹里打开时，会提示先拖进「应用程序」。关掉窗口或退出 App 后，后台服务仍按设置继续检查和发送。
+
+### 方式 B：从源码编译
 
 ```bash
 git clone https://github.com/woojooest/WeiBoRepost.git
@@ -47,25 +54,19 @@ cd WeiBoRepost
 ./"Install Mac App.command"
 ```
 
-也可以在访达里双击 `Install Mac App.command`。脚本会：
+也可以在访达里双击 `Install Mac App.command`。脚本会编译 App、安装到 `~/Applications/WeiBoRepost.app`、安装后台服务并打开 App。需要第 1 节里的 Xcode 命令行工具和 Node.js。
 
-1. 编译 App 并安装到 `~/Applications/WeiBoRepost.app`；
-2. 安装后台服务（登录后自动启动，意外退出自动重启）；
-3. 打开 App。
+### 方式 C：网页版
 
-之后用 Spotlight 搜索 WeiBoRepost 打开。关掉窗口或退出 App 后，后台服务仍按设置继续检查和发送。
+不想用桌面 App 时，在项目目录双击 `Start.command`（需要已安装 Node.js 18+）。它把服务装成后台服务并打开 <http://127.0.0.1:8765>。数据存放在项目内的 `data/`，日志在 `logs/server.log`。
 
-确认服务已在运行：
+### 确认服务已在运行
 
 ```bash
 curl -s http://127.0.0.1:8765/api/health
 ```
 
-返回 `{"ok":true,"service":"WeiBoRepost",...}` 即正常。
-
-### 方式 B：网页版
-
-不想编译 App 时，在项目目录双击 `Start.command`（需要已安装 Node.js 18+）。它把服务装成后台服务并打开 <http://127.0.0.1:8765>。数据存放在项目内的 `data/`，日志在 `logs/server.log`。
+返回 `{"ok":true,"service":"WeiBoRepost","version":"3",...}` 即正常（`version` 是 App 的内部版本号）。
 
 ## 3. 首次设置
 
@@ -138,7 +139,7 @@ curl -s http://127.0.0.1:8765/api/health
 
 ## 9. 更新、停用与卸载
 
-**更新**：拉取最新代码后重新运行安装脚本，原有数据会校验后保留。
+**更新**：下载新的 WeiBoRepost.dmg，把 App 拖进「应用程序」替换旧版本，再打开一次。App 会自动换用新版本的后台服务，原有数据保留。从源码安装的，拉取最新代码后重新运行安装脚本：
 
 ```bash
 git pull
@@ -151,12 +152,14 @@ git pull
 launchctl bootout gui/$UID/com.weiborepost.server
 ```
 
+再次打开 App 会重新启用。
+
 **卸载**：
 
 ```bash
 launchctl bootout gui/$UID/com.weiborepost.server
 rm ~/Library/LaunchAgents/com.weiborepost.server.plist
-rm -rf ~/Applications/WeiBoRepost.app
+rm -rf /Applications/WeiBoRepost.app ~/Applications/WeiBoRepost.app
 ```
 
 如果连数据一起删除，再删掉 `~/Library/Application Support/WeiBoRepost`（会删除所有收录的帖子和发布记录，无法恢复）。
@@ -165,6 +168,8 @@ rm -rf ~/Applications/WeiBoRepost.app
 
 | 现象 | 处理 |
 | --- | --- |
+| 第一次打开提示「无法验证开发者」或「已损坏」 | 系统设置 → 隐私与安全性 → 页面底部点「仍要打开」 |
+| 打开后提示「请先把 WeiBoRepost 拖到「应用程序」文件夹」 | 把 App 从 dmg 或「下载」拖进「应用程序」，再从「应用程序」打开 |
 | 「Safari 尚未允许网页读取」 | 完成第 3 节第 1 步 |
 | 「macOS 未允许控制 Safari」 | 系统设置 → 隐私与安全性 → 自动化，允许 node 控制 Safari |
 | 「X 未登录」「Instagram 未登录」 | 在 Safari 打开对应网站登录，再点「重新检测」 |
@@ -179,20 +184,22 @@ rm -rf ~/Applications/WeiBoRepost.app
 按顺序执行，每一步确认结果后再进行下一步：
 
 ```bash
-# 1. 检查前置条件
+# 1. 检查系统
 sw_vers -productVersion        # 需要 12 或更高
-xcode-select -p                # 失败则运行 xcode-select --install，等用户完成安装
-node -v                        # 需要 v18 或更高；不能是 Homebrew 版本（安装脚本会拒绝）
-which yt-dlp ffmpeg ffprobe    # 缺少则 brew install yt-dlp ffmpeg
+which yt-dlp ffmpeg ffprobe    # 缺少且已装 Homebrew 时：brew install yt-dlp ffmpeg（可选，只影响视频）
 
-# 2. 获取代码并安装桌面 App
-git clone https://github.com/woojooest/WeiBoRepost.git
-cd WeiBoRepost
-./"Install Mac App.command"    # 结束时会打开 App
+# 2. 下载并安装 App（用 curl 下载的文件不会触发「无法验证开发者」）
+curl -fL -o /tmp/WeiBoRepost.dmg https://github.com/woojooest/WeiBoRepost/releases/latest/download/WeiBoRepost.dmg
+hdiutil attach -nobrowse -quiet -mountpoint /tmp/WeiBoRepost-dmg /tmp/WeiBoRepost.dmg
+ditto /tmp/WeiBoRepost-dmg/WeiBoRepost.app /Applications/WeiBoRepost.app   # 无写入权限时改用 ~/Applications/
+hdiutil detach -quiet /tmp/WeiBoRepost-dmg
+open /Applications/WeiBoRepost.app   # 第一次打开时自动安装后台服务
 
-# 3. 验证服务
+# 3. 验证服务（打开后几秒内）
 curl -s http://127.0.0.1:8765/api/health   # 期望包含 "ok":true
 ```
+
+从源码安装见第 2 节方式 B（需要 Xcode 命令行工具和官方 Node.js 18+）。
 
 **必须由用户本人完成的步骤**（Agent 无法代劳，要明确告诉用户）：
 
@@ -206,7 +213,7 @@ curl -s http://127.0.0.1:8765/api/health   # 期望包含 "ok":true
 
 | 接口 | 作用 |
 | --- | --- |
-| `GET /api/health` | 服务状态 |
+| `GET /api/health` | 服务状态和版本 |
 | `GET /api/state` | 设置、账号、记录 |
 | `POST /api/logins` `{"force":true}` | 重新检测三个网站的登录状态 |
 | `POST /api/poll` `{}` | 立即检查全部账号；`{"account":"x:用户名"}` 只查一个 |
@@ -226,7 +233,16 @@ npm start    # 在前台运行服务（http://127.0.0.1:8765）
 | `backend/` | 微博发布、视频、归档、iPhone 通知读取 |
 | `web/` | 工作台界面、主页读取脚本、轮询逻辑 |
 | `native/` | 控制 Safari 的 AppleScript 和页内任务 |
-| `desktop/` | macOS 桌面 App 外壳和安装程序 |
+| `desktop/` | macOS 桌面 App 外壳、编译脚本、安装程序和发布打包脚本 |
 | `tests/` | 自动测试 |
+
+**发布新版本**：把 `desktop/Info.plist` 里的 `CFBundleShortVersionString`（如 `1.3.0`）和 `CFBundleVersion`（整数加 1）调高，提交后推送同名标签：
+
+```bash
+git tag v1.3.0
+git push origin v1.3.0
+```
+
+GitHub Actions 会先跑测试，确认标签和 App 版本一致，再用 `desktop/package-release.sh` 打包（内置 Apple 芯片和 Intel 通用的官方 Node.js 24），把 WeiBoRepost.dmg 发布到 Releases。本机也可以运行 `desktop/package-release.sh dist` 打包。
 
 界面字体：霞鹜文楷屏幕阅读版（LXGW WenKai Screen）与 Kalam，均为 SIL OFL 授权，见 `web/fonts/`。

@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Tag must match the app version
+        run: |
+          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' desktop/Info.plist)
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match desktop/Info.plist CFBundleShortVersionString $v. Raise CFBundleShortVersionString and CFBundleVersion, then tag v<version>."
+            exit 1
+          fi
+      - run: desktop/package-release.sh dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/WeiBoRepost.dmg --title "WeiBoRepost $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

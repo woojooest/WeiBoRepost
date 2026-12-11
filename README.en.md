@@ -30,18 +30,25 @@ Follow X (Twitter) and Instagram accounts on your Mac, collect their new posts i
 
 | Item | Requirement | Used for |
 | --- | --- | --- |
-| macOS | 12 or later (the notification trigger needs macOS 15 or later) | Running the app |
+| Mac | Apple silicon or Intel, macOS 12 or later (the notification trigger needs macOS 15 or later) | Running the app |
 | Safari | Built in | Reading X / Instagram, posting to Weibo |
-| Xcode Command Line Tools | `xcode-select --install` | Building the desktop app |
-| Node.js | 18 or later, from the **official installer** or nvm | The background service bundled in the app |
-| yt-dlp, ffmpeg | `brew install yt-dlp ffmpeg` | Downloading and converting videos (photo posts work without them) |
 | Accounts | Signed in to X, Instagram and Weibo in Safari | Reading and posting |
+| yt-dlp, ffmpeg (optional) | Install with [Homebrew](https://brew.sh): `brew install yt-dlp ffmpeg` | Downloading and converting videos; photo posts work without them |
 
-> Node.js from Homebrew links to Homebrew's own libraries and cannot be bundled into the app. Install the macOS package from <https://nodejs.org> or use nvm, or point the `NODE_BINARY` environment variable at an official `node` binary.
+The downloaded app brings its own runtime. Only building from source needs the Xcode Command Line Tools (`xcode-select --install`) and Node.js 18 or later from the **official installer** or nvm. Node.js from Homebrew links to Homebrew's own libraries and cannot be bundled into the app; point the `NODE_BINARY` environment variable at an official `node` binary instead.
 
 ## 2. Installation
 
-### Option A: desktop app (recommended)
+### Option A: download the app (recommended)
+
+1. Open the [latest release](https://github.com/woojooest/WeiBoRepost/releases/latest) and download **WeiBoRepost.dmg**.
+2. Open the dmg and drag WeiBoRepost onto the Applications folder next to it.
+3. Open WeiBoRepost from Applications. The first time, macOS says the developer cannot be verified (the app is not notarized through Apple's paid program): click Done, go to System Settings → Privacy & Security, click "Open Anyway" near the bottom and confirm with your login password. After that it opens normally.
+4. On first open the app installs its background service (starts at login, restarts if it stops) and shows the workspace.
+
+The app must be opened from Applications. Opened from inside the dmg or from Downloads, it asks you to move it to Applications first. Closing the window or quitting the app leaves the background service running as configured.
+
+### Option B: build from source
 
 ```bash
 git clone https://github.com/woojooest/WeiBoRepost.git
@@ -49,25 +56,19 @@ cd WeiBoRepost
 ./"Install Mac App.command"
 ```
 
-You can also double-click `Install Mac App.command` in Finder. The script:
+You can also double-click `Install Mac App.command` in Finder. The script builds the app, installs it to `~/Applications/WeiBoRepost.app`, installs the background service and opens the app. It needs the Xcode Command Line Tools and Node.js described in section 1.
 
-1. builds the app and installs it to `~/Applications/WeiBoRepost.app`;
-2. installs the background service (starts at login, restarts if it stops);
-3. opens the app.
+### Option C: browser version
 
-Afterwards, open it from Spotlight by searching for WeiBoRepost. Closing the window or quitting the app leaves the background service running as configured.
+To skip the desktop app, double-click `Start.command` in the project folder (requires Node.js 18+). It installs the background service and opens <http://127.0.0.1:8765>. Data is stored in the project's `data/` folder and the log in `logs/server.log`.
 
-Check that the service is running:
+### Check that the service is running
 
 ```bash
 curl -s http://127.0.0.1:8765/api/health
 ```
 
-A reply of `{"ok":true,"service":"WeiBoRepost",...}` means it is working.
-
-### Option B: browser version
-
-To skip building the app, double-click `Start.command` in the project folder (requires Node.js 18+). It installs the background service and opens <http://127.0.0.1:8765>. Data is stored in the project's `data/` folder and the log in `logs/server.log`.
+A reply of `{"ok":true,"service":"WeiBoRepost","version":"3",...}` means it is working (`version` is the app's build number).
 
 ## 3. First-time setup
 
@@ -140,7 +141,7 @@ When enabled, a new-post notification on your iPhone makes the service check tha
 
 ## 9. Updating, stopping and uninstalling
 
-**Update**: pull the latest code and run the installer again. Existing data is verified and kept.
+**Update**: download the new WeiBoRepost.dmg, drag the app into Applications to replace the old one, and open it once. The app switches the background service to the new version by itself; your data is kept. For a source install, pull the latest code and run the installer again:
 
 ```bash
 git pull
@@ -153,12 +154,14 @@ git pull
 launchctl bootout gui/$UID/com.weiborepost.server
 ```
 
+Opening the app starts it again.
+
 **Uninstall**:
 
 ```bash
 launchctl bootout gui/$UID/com.weiborepost.server
 rm ~/Library/LaunchAgents/com.weiborepost.server.plist
-rm -rf ~/Applications/WeiBoRepost.app
+rm -rf /Applications/WeiBoRepost.app ~/Applications/WeiBoRepost.app
 ```
 
 To remove the data too, delete `~/Library/Application Support/WeiBoRepost`. This permanently deletes every collected post and the posting history.
@@ -167,6 +170,8 @@ To remove the data too, delete `~/Library/Application Support/WeiBoRepost`. This
 
 | Message or symptom | What to do |
 | --- | --- |
+| First open says the developer cannot be verified, or the app is damaged | System Settings → Privacy & Security → click "Open Anyway" near the bottom |
+| The app says "请先把 WeiBoRepost 拖到「应用程序」文件夹" (move it to Applications first) | Drag the app from the dmg or Downloads into Applications and open it from there |
 | "Safari 尚未允许网页读取" (Safari does not allow page reading yet) | Do step 1 of section 3 |
 | "macOS 未允许控制 Safari" (macOS does not allow controlling Safari) | System Settings → Privacy & Security → Automation: allow node to control Safari |
 | "X 未登录" / "Instagram 未登录" (not signed in) | Sign in to that site in Safari, then click "重新检测" |
@@ -181,20 +186,22 @@ To remove the data too, delete `~/Library/Application Support/WeiBoRepost`. This
 Run in order and check each result before continuing:
 
 ```bash
-# 1. Prerequisites
+# 1. Check the system
 sw_vers -productVersion        # must be 12 or later
-xcode-select -p                # on failure run xcode-select --install and wait for the user to finish it
-node -v                        # must be v18 or later, and not a Homebrew build (the installer rejects it)
-which yt-dlp ffmpeg ffprobe    # if missing: brew install yt-dlp ffmpeg
+which yt-dlp ffmpeg ffprobe    # if missing and Homebrew is installed: brew install yt-dlp ffmpeg (optional, video only)
 
-# 2. Get the code and install the desktop app
-git clone https://github.com/woojooest/WeiBoRepost.git
-cd WeiBoRepost
-./"Install Mac App.command"    # opens the app when done
+# 2. Download and install the app (files downloaded with curl do not trigger the "cannot verify developer" prompt)
+curl -fL -o /tmp/WeiBoRepost.dmg https://github.com/woojooest/WeiBoRepost/releases/latest/download/WeiBoRepost.dmg
+hdiutil attach -nobrowse -quiet -mountpoint /tmp/WeiBoRepost-dmg /tmp/WeiBoRepost.dmg
+ditto /tmp/WeiBoRepost-dmg/WeiBoRepost.app /Applications/WeiBoRepost.app   # without write access use ~/Applications/
+hdiutil detach -quiet /tmp/WeiBoRepost-dmg
+open /Applications/WeiBoRepost.app   # installs the background service on first open
 
-# 3. Verify the service
+# 3. Verify the service (a few seconds after opening)
 curl -s http://127.0.0.1:8765/api/health   # expect "ok":true
 ```
+
+To install from source instead, see option B in section 2 (needs the Xcode Command Line Tools and official Node.js 18+).
 
 **Steps only the user can do** (an agent cannot do these; tell the user clearly):
 
@@ -208,7 +215,7 @@ curl -s http://127.0.0.1:8765/api/health   # expect "ok":true
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/health` | Service status |
+| `GET /api/health` | Service status and version |
 | `GET /api/state` | Settings, accounts, history |
 | `POST /api/logins` `{"force":true}` | Re-check sign-in status for the three sites |
 | `POST /api/poll` `{}` | Check all accounts now; `{"account":"x:username"}` checks one |
@@ -228,7 +235,16 @@ No npm dependencies are needed. Every push and pull request runs `npm test` on G
 | `backend/` | Weibo posting, videos, archive, iPhone notification reading |
 | `web/` | Workspace interface, profile reader script, polling logic |
 | `native/` | AppleScript that drives Safari, and in-page tasks |
-| `desktop/` | macOS desktop app shell and installer |
+| `desktop/` | macOS desktop app shell, build script, installer and release packaging |
 | `tests/` | Automated tests |
+
+**Publishing a release**: raise `CFBundleShortVersionString` (for example `1.3.0`) and `CFBundleVersion` (the integer, plus one) in `desktop/Info.plist`, commit, then push a matching tag:
+
+```bash
+git tag v1.3.0
+git push origin v1.3.0
+```
+
+GitHub Actions runs the tests, checks that the tag matches the app version, packages the app with `desktop/package-release.sh` (bundling the official Node.js 24 for Apple silicon and Intel) and publishes WeiBoRepost.dmg to Releases. Run `desktop/package-release.sh dist` to package locally.
 
 Interface fonts: LXGW WenKai Screen and Kalam, both under the SIL Open Font License; see `web/fonts/`.
