@@ -220,7 +220,7 @@ npm test     # accounts and hashtags, incremental paging, media, Weibo send queu
 npm start    # run the service in the foreground (http://127.0.0.1:8765)
 ```
 
-No npm dependencies are needed.
+No npm dependencies are needed. Every push and pull request runs `npm test` on GitHub Actions (macOS).
 
 | Path | Contents |
 | --- | --- |
